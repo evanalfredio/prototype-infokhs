@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototipe INFOKHS Keuangan</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: ponsel di kiri, daftar layar di kanan; di layar sempit ditumpuk. Biru institusi, netral dingin. */
+:root{
+  --bg:#EEF2F6; --surface:#FFFFFF; --ink:#13202E; --muted:#58697B; --line:#D6DEE7;
+  --accent:#1B5FAA; --accent-ink:#FFFFFF; --accent-soft:#E3EDF8;
+  --ok:#1D7048; --ok-soft:#DFF2E8; --warn:#8F5200; --warn-soft:#FAEBD0;
+  --scrim:rgba(10,20,30,.45);
+  --font:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0C1219; --surface:#151E28; --ink:#E7EDF4; --muted:#9BAABA; --line:#283644;
+    --accent:#74AEEB; --accent-ink:#08141F; --accent-soft:#1A2B3F;
+    --ok:#62D393; --ok-soft:#14301F; --warn:#EBB660; --warn-soft:#33270F;
+    --scrim:rgba(0,0,0,.6); color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0C1219; --surface:#151E28; --ink:#E7EDF4; --muted:#9BAABA; --line:#283644;
+  --accent:#74AEEB; --accent-ink:#08141F; --accent-soft:#1A2B3F;
+  --ok:#62D393; --ok-soft:#14301F; --warn:#EBB660; --warn-soft:#33270F;
+  --scrim:rgba(0,0,0,.6); color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:14px;line-height:1.5;
+  padding-block:24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  font-variant-numeric:tabular-nums}
+h1,h2,h3,p,ol,ul{margin:0}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:920px;margin-inline:auto;display:grid;gap:20px}
+.top h1{font-size:22px;line-height:1.25;font-weight:700;text-wrap:balance}
+.top p{color:var(--muted);margin-top:4px;max-width:60ch}
+.stage{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;align-items:start}
+@media (min-width:820px){.stage{grid-template-columns:390px minmax(0,1fr);gap:40px}}
+
+.phone{width:100%;max-width:390px;height:clamp(580px,82dvh,740px);margin-inline:auto;position:relative;display:flex;flex-direction:column;
+  background:var(--surface);border:1px solid var(--line);border-radius:26px;overflow:hidden;box-shadow:0 10px 30px rgba(10,30,50,.10)}
+#screen{flex:1;min-height:0;display:flex;flex-direction:column}
+.appbar{display:flex;align-items:center;gap:8px;padding:14px 16px 12px;border-bottom:1px solid var(--line);min-height:62px}
+.appbar h2{font-size:17px;font-weight:700;line-height:1.25;outline:none}
+.appbar p{font-size:12.5px;color:var(--muted)}
+.icon{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;cursor:pointer;flex:none;margin-left:-4px}
+.icon svg{width:20px;height:20px}
+.body{flex:1;min-height:0;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:14px}
+.foot{padding:12px 16px 16px;border-top:1px solid var(--line);display:grid;gap:4px}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);padding:0 8px;overflow-x:auto}
+.tabs button{background:none;border:0;padding:12px 10px;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
+.tabs button[aria-current="page"]{color:var(--ink);border-bottom-color:var(--accent)}
+
+.card{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--surface)}
+.muted{color:var(--muted)}
+.small{font-size:12.5px}
+.chip{display:inline-flex;align-items:center;padding:3px 12px;border-radius:999px;font-weight:600;font-size:12.5px;white-space:nowrap}
+.chip.warn{background:var(--warn-soft);color:var(--warn)}
+.chip.acc{background:var(--accent-soft);color:var(--accent)}
+.chip.ok{background:var(--ok-soft);color:var(--ok)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.statusrow{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+
+.formula{display:grid;gap:10px}
+.formula .line{display:grid;gap:2px}
+.formula .lab{display:flex;align-items:center;gap:6px;color:var(--muted)}
+.formula .val{font-size:18px;font-weight:700}
+.formula hr{border:0;border-top:1px solid var(--line);margin:2px 0}
+.formula .sisa{font-size:30px;font-weight:700;line-height:1.15;letter-spacing:-.01em}
+.info{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--muted);background:none;color:var(--muted);font-size:12px;font-weight:700;cursor:pointer;padding:0;line-height:1;display:inline-grid;place-items:center;flex:none}
+.notice{border-radius:12px;padding:10px 12px;background:var(--accent-soft);color:var(--ink);font-size:13px}
+.notice.ok{background:var(--ok-soft)}
+.notice.warn{background:var(--warn-soft)}
+
+.btn{min-height:48px;width:100%;border-radius:12px;border:1px solid var(--line);background:var(--surface);font-weight:700;padding:0 16px;cursor:pointer}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.small-btn{min-height:40px;width:auto;padding:0 14px;font-size:13px}
+.link{background:none;border:0;color:var(--accent);font-weight:600;padding:10px 0;cursor:pointer;text-align:left;min-height:44px}
+
+.opt{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:12px;align-items:start;text-align:left;width:100%;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--surface);cursor:pointer}
+.opt[aria-checked="true"]{border:2px solid var(--accent);background:var(--accent-soft);padding:13px}
+.opt[aria-disabled="true"]{cursor:default;opacity:.7}
+.radio{width:20px;height:20px;border-radius:50%;border:2px solid var(--muted);margin-top:2px;display:grid;place-items:center}
+.opt[aria-checked="true"] .radio{border-color:var(--accent)}
+.opt[aria-checked="true"] .radio::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--accent)}
+.opt strong{display:block;font-size:14.5px}
+.amt{font-weight:700;white-space:nowrap}
+.hint{font-size:12.5px;color:var(--muted)}
+
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{min-height:84px;border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:12px;text-align:left;cursor:pointer;display:grid;align-content:space-between}
+.tile strong{font-size:15px}
+.tile.main{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.tile.main span{opacity:.9}
+
+.bignum{font-size:34px;font-weight:700;line-height:1.1;letter-spacing:-.01em}
+.copyline{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px dashed var(--line);border-radius:12px}
+.copyline b{font-size:15px;word-break:break-all}
+.steps{display:grid;gap:10px;padding-left:0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px}
+.steps li::before{content:counter(s);width:24px;height:24px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-weight:700;font-size:12.5px;display:grid;place-items:center}
+
+.tl{list-style:none;padding:0;display:grid;gap:0}
+.tl li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:12px;padding-bottom:18px;position:relative}
+.tl li:last-child{padding-bottom:0}
+.tl li::after{content:"";position:absolute;left:10px;top:22px;bottom:0;width:2px;background:var(--line)}
+.tl li:last-child::after{display:none}
+.dot{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);background:var(--surface);display:grid;place-items:center;font-size:11px;font-weight:700}
+.tl .done .dot{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.tl .now .dot{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.tl .done.final .dot{background:var(--ok);border-color:var(--ok)}
+.tl .todo{color:var(--muted)}
+.tl strong{display:block;line-height:1.3}
+
+.sheet{position:absolute;inset:0;z-index:5;display:flex;align-items:flex-end}
+.sheet[hidden]{display:none}
+.scrim{position:absolute;inset:0;background:var(--scrim);border:0;padding:0;cursor:pointer}
+.panel{position:relative;width:100%;max-height:80%;overflow:auto;background:var(--surface);border-radius:20px 20px 0 0;padding:18px 16px 18px;display:grid;gap:12px;border-top:1px solid var(--line)}
+.panel h3{font-size:16px;font-weight:700}
+.panel .item{display:grid;gap:2px}
+.toast{position:absolute;left:16px;right:16px;bottom:84px;z-index:6;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:12px;font-size:13px;font-weight:600;text-align:center}
+.toast[hidden]{display:none}
+
+.side{display:grid;gap:16px;min-width:0}
+.side h2{font-size:15px;font-weight:700}
+.screens{list-style:none;padding:0;display:grid;gap:8px}
+.screens button{width:100%;display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;align-items:center;text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);cursor:pointer}
+.screens button[aria-current="step"]{border:2px solid var(--accent);background:var(--accent-soft);padding:9px 11px}
+.code{font-weight:700;font-size:12.5px;color:var(--accent)}
+.screens strong{display:block;font-size:14px}
+.screens span.d{font-size:12.5px;color:var(--muted)}
+.sidebtns{display:flex;gap:10px;flex-wrap:wrap}
+.sidebtns .btn{width:auto;min-height:44px}
+@media (prefers-reduced-motion:no-preference){.panel{animation:up .18s ease-out}@keyframes up{from{transform:translateY(16px);opacity:.6}to{transform:none;opacity:1}}}
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>Prototipe INFOKHS Keuangan</h1>
+    <p>Alur: mengecek sisa tagihan, membayar, sampai pembayaran tercatat. Klik tombol dan tautan di layar ponsel, atau lompat ke layar lewat daftar di samping.</p>
+  </header>
+  <main class="stage">
+    <section aria-label="Layar ponsel prototipe">
+      <div class="phone" id="phone">
+        <div id="screen"></div>
+        <div class="sheet" id="sheet" hidden>
+          <button class="scrim" data-act="closesheet" aria-label="Tutup penjelasan"></button>
+          <div class="panel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" id="sheetPanel"></div>
+        </div>
+        <div class="toast" id="toast" role="status" hidden></div>
+      </div>
+    </section>
+    <aside class="side">
+      <div>
+        <h2>Layar prototipe</h2>
+        <p class="muted small" style="margin-top:2px">Enam layar, kode halaman sama dengan Worksheet 9.</p>
+      </div>
+      <ol class="screens" id="screens"></ol>
+      <div class="sidebtns"><button class="btn" data-act="reset">Mulai ulang</button></div>
+      <p class="muted small">Semua nominal, nomor virtual account, dan nomor rekening adalah data contoh untuk simulasi. Menu di luar alur utama hanya menampilkan pemberitahuan.</p>
+    </aside>
+  </main>
+</div>
+
+<script>
+(function(){
+  var TOTAL=6500000, DUE='15 Des 2026';
+  var TIMES={belum:'10.15',diproses:'11.02',tercatat:'11.20'};
+  var NAMES={home:['P0','Beranda','Titik awal alur'],ringkasan:['P1','Ringkasan Keuangan','Sisa, status, tombol Bayar'],tagihan:['P2','Pilih tagihan','Peruntukan dan jatuh tempo'],kanal:['P3.1','Pilih kanal','Virtual account atau transfer'],instruksi:['P3.2','Instruksi dan nominal','Nominal terkunci, salin'],status:['P3.3','Status pembayaran','Diproses, tercatat']};
+  var ORDER=['home','ringkasan','tagihan','kanal','instruksi','status'];
+  var PARENT={ringkasan:'home',tagihan:'ringkasan',kanal:'tagihan',instruksi:'kanal',status:'ringkasan'};
+  var S,toastTimer;
+  function fresh(){return {screen:'home',status:'belum',bill:false,channel:'va',loading:false};}
+  S=fresh();
+
+  function rp(n){return 'Rp '+String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.');}
+  function paid(){return S.status==='tercatat'?TOTAL:4000000;}
+  function sisa(){return TOTAL-paid();}
+  function chip(){
+    if(S.status==='tercatat')return '<span class="chip ok">Lunas</span>';
+    if(S.status==='diproses')return '<span class="chip acc">Diproses</span>';
+    return '<span class="chip warn">Belum dibayar</span>';
+  }
+  var BACK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
+  function bar(title,sub,back){
+    return '<div class="appbar">'+(back?'<button class="icon" data-act="back" aria-label="Kembali">'+BACK+'</button>':'')+'<div><h2 id="ttl" tabindex="-1">'+title+'</h2>'+(sub?'<p>'+sub+'</p>':'')+'</div></div>';
+  }
+  function tabs(){
+    return '<nav class="tabs" aria-label="Menu Keuangan">'+
+      '<button aria-current="page">Ringkasan</button>'+
+      '<button data-act="go" data-to="tagihan">Tagihan</button>'+
+      '<button data-act="toast" data-msg="Riwayat di luar alur prototipe ini.">Riwayat</button>'+
+      '<button data-act="sheet" data-key="bantuan">Bantuan</button></nav>';
+  }
+  function infoBtn(k,l){return '<button class="info" data-act="sheet" data-key="'+k+'" aria-label="Arti '+l+'">i</button>';}
+
+  var V={};
+  V.home=function(){
+    var active=S.status!=='tercatat';
+    var widget=active
+      ? '<div class="card"><div class="row"><strong>Tagihan aktif</strong><span class="chip warn">Batas '+DUE+'</span></div><p class="bignum" style="margin-top:8px">'+rp(sisa())+'</p><p class="hint">Sisa yang harus dibayar semester ini</p><button class="btn primary" style="margin-top:12px" data-act="go" data-to="ringkasan">Lihat keuangan</button></div>'
+      : '<div class="card"><strong>Tidak ada tagihan aktif</strong><p class="hint" style="margin-top:4px">Semua tagihan semester ini sudah lunas.</p></div>';
+    return bar('INFOKHS UMM','Halo, Raka',false)+
+      '<div class="body">'+widget+
+      '<div class="tiles">'+
+        '<button class="tile main" data-act="go" data-to="ringkasan"><strong>Keuangan</strong><span class="small">Tagihan dan pembayaran</span></button>'+
+        '<button class="tile" data-act="toast" data-msg="Menu ini di luar alur prototipe."><strong>KRS</strong><span class="small muted">Pengisian rencana studi</span></button>'+
+        '<button class="tile" data-act="toast" data-msg="Menu ini di luar alur prototipe."><strong>Jadwal kuliah</strong><span class="small muted">Jadwal semester ini</span></button>'+
+        '<button class="tile" data-act="toast" data-msg="Menu ini di luar alur prototipe."><strong>Nilai</strong><span class="small muted">Hasil studi</span></button>'+
+      '</div></div>';
+  };
+  V.ringkasan=function(){
+    var s=S.status, foot;
+    if(s==='belum')foot='<button class="btn primary" data-act="go" data-to="tagihan">Bayar</button>';
+    else if(s==='diproses')foot='<button class="btn primary" data-act="go" data-to="status">Lihat status pembayaran</button>';
+    else foot='<button class="btn" disabled>Lunas, tidak ada yang perlu dibayar</button>';
+    var note=s==='diproses'?'<div class="notice">Pembayaran '+rp(2500000)+' sedang diproses. Angka sisa diperbarui setelah statusnya Tercatat.</div>':'';
+    var due=sisa()>0?'Batas bayar: '+DUE:'Semua tagihan semester ini lunas';
+    return bar('Keuangan','',true)+tabs()+
+      '<div class="body">'+
+        '<div class="statusrow">'+chip()+'<span class="small muted">Terakhir diperbarui '+TIMES[s]+'</span></div>'+
+        note+
+        '<div class="card formula">'+
+          '<div class="line"><span class="lab">Total tagihan semester '+infoBtn('total','total tagihan')+'</span><span class="val">'+rp(TOTAL)+'</span></div>'+
+          '<div class="line"><span class="lab">− Sudah dibayar '+infoBtn('dibayar','sudah dibayar')+'</span><span class="val">'+rp(paid())+'</span></div>'+
+          '<hr>'+
+          '<div class="line"><span class="lab">= Sisa yang harus dibayar '+infoBtn('sisa','sisa yang harus dibayar')+'</span><span class="sisa">'+rp(sisa())+'</span></div>'+
+          '<p class="small muted">'+due+'</p>'+
+        '</div>'+
+        '<div><button class="link" data-act="go" data-to="tagihan">Lihat rincian tagihan ›</button><br><button class="link" data-act="sheet" data-key="kontak">Hubungi Bagian Keuangan ›</button></div>'+
+      '</div><div class="foot">'+foot+'</div>';
+  };
+  V.tagihan=function(){
+    var s=S.status;
+    function paidItem(n,d,a){return '<div class="opt" aria-disabled="true" style="grid-template-columns:minmax(0,1fr) auto"><div><strong>'+n+'</strong><span class="hint">'+d+'</span></div><div style="text-align:right"><span class="amt">'+rp(a)+'</span><br><span class="chip ok">Lunas</span></div></div>';}
+    var d='Uang kuliah tunggal semester ganjil 2026/2027';
+    var third;
+    if(s==='tercatat')third=paidItem('UKT cicilan 3',d,2500000);
+    else if(s==='diproses')third='<div class="opt" aria-disabled="true" style="grid-template-columns:minmax(0,1fr) auto"><div><strong>UKT cicilan 3</strong><span class="hint">'+d+'</span></div><div style="text-align:right"><span class="amt">'+rp(2500000)+'</span><br><span class="chip acc">Diproses</span></div></div>';
+    else third='<button class="opt" role="radio" aria-checked="'+(S.bill?'true':'false')+'" data-act="pickbill"><span class="radio"></span><span><strong>UKT cicilan 3</strong><span class="hint">'+d+'</span><br><span class="chip warn" style="margin-top:6px">Jatuh tempo '+DUE+'</span></span><span class="amt">'+rp(2500000)+'</span></button>';
+    var foot='';
+    if(s==='belum')foot='<div class="foot"><button class="btn primary" data-act="go" data-to="kanal"'+(S.bill?'':' disabled')+'>Lanjut pilih kanal</button></div>';
+    else if(s==='diproses')foot='<div class="foot"><button class="btn primary" data-act="go" data-to="status">Lihat status pembayaran</button></div>';
+    var hint=s==='belum'?'Pilih tagihan yang akan dibayar.':(s==='diproses'?'Pembayaran tagihan ini sedang diproses.':'Semua tagihan semester ini sudah lunas.');
+    return bar('Pilih tagihan','Sisa '+rp(sisa()),true)+
+      '<div class="body"><p class="hint">'+hint+'</p><div role="radiogroup" aria-label="Daftar tagihan" style="display:grid;gap:10px">'+
+        paidItem('UKT cicilan 1',d,2000000)+paidItem('UKT cicilan 2',d,2000000)+third+
+      '</div></div>'+foot;
+  };
+  V.kanal=function(){
+    var va=S.channel==='va';
+    return bar('Pilih kanal pembayaran','UKT cicilan 3 · '+rp(2500000),true)+
+      '<div class="body"><p class="hint">Pilih cara membayar. Kamu akan membayar lewat aplikasi bank atau m-banking.</p>'+
+      '<div role="radiogroup" aria-label="Kanal pembayaran" style="display:grid;gap:10px">'+
+        '<button class="opt" role="radio" aria-checked="'+va+'" data-act="chan" data-ch="va"><span class="radio"></span><span><strong>Virtual account</strong><span class="hint">Nominal terisi otomatis dan terkunci, jadi tidak perlu mengetik.</span></span><span class="chip ok">Disarankan</span></button>'+
+        '<button class="opt" role="radio" aria-checked="'+(!va)+'" data-act="chan" data-ch="tf"><span class="radio"></span><span><strong>Transfer bank</strong><span class="hint">Nominal diketik di aplikasi bank. Gunakan tombol salin agar sama persis.</span></span><span></span></button>'+
+      '</div></div><div class="foot"><button class="btn primary" data-act="go" data-to="instruksi">Lanjut</button></div>';
+  };
+  V.instruksi=function(){
+    var va=S.channel==='va';
+    var first=va
+      ? '<div class="copyline"><div><span class="small muted">Nomor virtual account (contoh)</span><br><b>8277 0123 4567 8901</b></div><button class="btn small-btn" data-act="copy" data-text="8277012345678901" data-msg="Nomor virtual account disalin">Salin</button></div>'
+      : '<div class="copyline"><div><span class="small muted">Nomor rekening tujuan (contoh)</span><br><b>123 456 7890</b></div><button class="btn small-btn" data-act="copy" data-text="1234567890" data-msg="Nomor rekening disalin">Salin</button></div>';
+    var steps=va
+      ? '<li>Buka aplikasi bank atau m-banking, pilih bayar lewat virtual account.</li><li>Masukkan nomor virtual account di atas.</li><li>Nominal '+rp(2500000)+' terisi otomatis. Periksa, lalu bayar.</li>'
+      : '<li>Buka aplikasi bank atau m-banking, pilih transfer.</li><li>Masukkan nomor rekening tujuan di atas.</li><li>Ketik nominal persis '+rp(2500000)+'. Gunakan tombol Salin nominal agar tidak salah.</li>';
+    return bar('Instruksi pembayaran',va?'Virtual account':'Transfer bank',true)+
+      '<div class="body">'+
+        '<div class="card"><span class="small muted">Nominal yang dibayar '+(va?'<span class="chip ok" style="margin-left:6px">Terkunci</span>':'')+'</span><p class="bignum" style="margin:4px 0 10px">'+rp(2500000)+'</p>'+
+          '<button class="btn" data-act="copy" data-text="2500000" data-msg="Nominal disalin">Salin nominal</button></div>'+
+        first+
+        '<ol class="steps">'+steps+'</ol>'+
+      '</div><div class="foot"><button class="btn primary" data-act="paid">Saya sudah membayar</button><button class="link" data-act="sheet" data-key="kontak">Pembayaran gagal? Hubungi Bagian Keuangan ›</button></div>';
+  };
+  V.status=function(){
+    var s=S.status, ok=s==='tercatat';
+    var banner=ok?'<div class="notice ok"><strong>Pembayaran tercatat.</strong> Sisa tagihan sekarang '+rp(0)+'. Kamu bisa melanjutkan ke pengisian KRS.</div>'
+                 :'<div class="notice"><strong>Pembayaranmu sedang diproses.</strong> Tekan Cek status terbaru untuk melihat data terbaru.</div>';
+    var tl='<ol class="tl">'+
+      '<li class="done"><span class="dot">✓</span><span><strong>Tagihan terbit</strong><span class="hint">UKT cicilan 3</span></span></li>'+
+      '<li class="done"><span class="dot">✓</span><span><strong>Dibayar</strong><span class="hint">'+rp(2500000)+' lewat '+(S.channel==='va'?'virtual account':'transfer bank')+'</span></span></li>'+
+      '<li class="'+(ok?'done':'now')+'"><span class="dot">'+(ok?'✓':'3')+'</span><span><strong>Diproses</strong><span class="hint">'+(ok?'Selesai':'Sedang diperiksa sistem')+'</span></span></li>'+
+      '<li class="'+(ok?'done final':'todo')+'"><span class="dot">'+(ok?'✓':'4')+'</span><span><strong>Tercatat</strong><span class="hint">'+(ok?'Sudah masuk ke sistem':'Menunggu')+'</span></span></li></ol>';
+    var foot=ok
+      ? '<div class="foot"><button class="btn primary" data-act="backsum">Kembali ke Ringkasan</button><button class="link" data-act="toast" data-msg="Riwayat di luar alur prototipe ini.">Lihat riwayat pembayaran ›</button></div>'
+      : '<div class="foot"><button class="btn primary" data-act="check"'+(S.loading?' disabled':'')+'>'+(S.loading?'Memeriksa…':'Cek status terbaru')+'</button><button class="link" data-act="sheet" data-key="kontak">Hubungi Bagian Keuangan ›</button></div>';
+    return bar('Status pembayaran','Terakhir diperbarui '+TIMES[s],false)+
+      '<div class="body">'+banner+'<div class="card">'+tl+'</div></div>'+foot;
+  };
+
+  var SHEETS={
+    total:['Total tagihan semester','Jumlah seluruh tagihan kuliah semester ini, termasuk cicilan yang sudah lunas.'],
+    dibayar:['Sudah dibayar','Jumlah pembayaran yang sudah tercatat di sistem. Pembayaran yang masih diproses belum dihitung.'],
+    sisa:['Sisa yang harus dibayar','Total tagihan dikurangi pembayaran yang sudah tercatat. Angka ini sama di semua halaman Keuangan. Jika pembayaranmu masih diproses, angkanya berubah setelah statusnya Tercatat.'],
+    kontak:['Hubungi Bagian Keuangan','Nomor, email, dan jam layanan Bagian Keuangan ditampilkan di sini pada versi akhir. Sebutkan NIM dan status pembayaranmu saat menghubungi.']
+  };
+  function openSheet(k){
+    var items=k==='bantuan'?['total','dibayar','sisa','kontak']:[k];
+    var h='<h3 id="sheetTitle">'+(k==='bantuan'?'Bantuan Keuangan':SHEETS[k][0])+'</h3>';
+    items.forEach(function(i){h+='<div class="item">'+(k==='bantuan'?'<strong>'+SHEETS[i][0]+'</strong>':'')+'<p class="'+(k==='bantuan'?'muted':'')+'">'+SHEETS[i][1]+'</p></div>';});
+    h+='<button class="btn" data-act="closesheet">Tutup</button>';
+    document.getElementById('sheetPanel').innerHTML=h;
+    document.getElementById('sheet').hidden=false;
+    var b=document.querySelector('#sheetPanel .btn'); if(b)b.focus();
+  }
+  function closeSheet(){document.getElementById('sheet').hidden=true;}
+  function toast(m){
+    var t=document.getElementById('toast'); t.textContent=m; t.hidden=false;
+    clearTimeout(toastTimer); toastTimer=setTimeout(function(){t.hidden=true;},2200);
+  }
+
+  function renderSide(){
+    var h='';
+    ORDER.forEach(function(k){
+      var n=NAMES[k];
+      h+='<li><button data-act="jump" data-to="'+k+'"'+(S.screen===k?' aria-current="step"':'')+'><span class="code">'+n[0]+'</span><span><strong>'+n[1]+'</strong><span class="d">'+n[2]+'</span></span></button></li>';
+    });
+    document.getElementById('screens').innerHTML=h;
+  }
+  function render(focus){
+    document.getElementById('screen').innerHTML=V[S.screen]();
+    renderSide();
+    if(focus){var t=document.getElementById('ttl'); if(t)t.focus({preventScroll:true});}
+  }
+  function go(to){S.screen=to; closeSheet(); render(true);}
+
+  document.addEventListener('click',function(e){
+    var b=e.target.closest('[data-act]'); if(!b||b.disabled)return;
+    var a=b.dataset.act;
+    if(a==='go')go(b.dataset.to);
+    else if(a==='back')go(PARENT[S.screen]||'home');
+    else if(a==='jump'){
+      var to=b.dataset.to;
+      if(to==='kanal'||to==='instruksi')S.bill=true;
+      if(to==='status'&&S.status==='belum'){S.status='diproses';S.bill=true;}
+      go(to);
+    }
+    else if(a==='pickbill'){S.bill=true;render(false);}
+    else if(a==='chan'){S.channel=b.dataset.ch;render(false);}
+    else if(a==='paid'){S.status='diproses';go('status');}
+    else if(a==='check'){
+      S.loading=true;render(false);
+      setTimeout(function(){S.loading=false;S.status='tercatat';render(true);},900);
+    }
+    else if(a==='backsum')go('ringkasan');
+    else if(a==='sheet')openSheet(b.dataset.key);
+    else if(a==='closesheet')closeSheet();
+    else if(a==='toast')toast(b.dataset.msg);
+    else if(a==='copy'){
+      var ok=function(){toast(b.dataset.msg);}, bad=function(){toast('Salin manual: '+b.dataset.text);};
+      try{ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(b.dataset.text).then(ok,bad);} else bad(); }catch(x){bad();}
+    }
+    else if(a==='reset'){S=fresh();closeSheet();render(false);}
+  });
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')closeSheet();});
+  render(false);
+})();
+</script>
+</body>
+</html>
